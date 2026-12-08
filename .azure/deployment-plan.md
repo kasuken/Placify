@@ -71,7 +71,9 @@ No Azure resources will be provisioned or resized. The deployment uploads applic
 - [x] Commit and push the initial revamp to `main` (commit `8338089`)
 - [x] Monitor initial GitHub Actions run; deployment failed on the 100 MiB API package limit
 - [ ] Commit and push the optimized API publish workflow
-- [ ] Monitor the retry and verify production endpoints
+- [x] Monitor retry; Oryx attempted to rebuild the pre-published API artifact
+- [ ] Restore the API build-skip setting and push the corrected workflow
+- [ ] Monitor deployment and verify production endpoints
 
 ### Phase 3: Validation
 - [x] `dotnet test --solution Placify.slnx -c Release`
@@ -87,14 +89,14 @@ No Azure resources will be provisioned or resized. The deployment uploads applic
 
 | Check | Command Run | Result | Timestamp |
 |-------|-------------|--------|-----------|
-| Unit tests | `dotnet test --solution Placify.slnx -c Release` | Pass; 47 passed, 0 failed | 2026-12-08 15:09 CET |
-| Web publish | `dotnet publish src/Placify.Web -c Release -o out/web` | Pass | 2026-12-08 15:09 CET |
-| API publish | `dotnet publish src/Placify.Api -c Release -r win-x64 --self-contained false -p:DebugType=None -p:DebugSymbols=false -o out/api` | Pass; Windows x64 artifact, 32.61 MiB zipped | 2026-12-08 15:09 CET |
-| Release build | `dotnet build Placify.slnx -c Release` | Pass; 0 warnings, 0 errors | 2026-12-08 15:09 CET |
-| Whitespace check | `git diff --check` | Pass | 2026-12-08 15:09 CET |
-| Static RBAC review | Checked repository for Bicep/Terraform files | N/A; no infrastructure templates | 2026-12-08 14:55 CET |
+| Unit tests | `dotnet test --solution Placify.slnx -c Release` | Pass; 47 passed, 0 failed | 2026-12-08 15:15 CET |
+| Web publish | `dotnet publish src/Placify.Web -c Release -o out/web` | Pass | 2026-12-08 15:15 CET |
+| API publish | `dotnet publish src/Placify.Api -c Release -r win-x64 --self-contained false -p:DebugType=None -p:DebugSymbols=false -o out/api` | Pass; Windows x64 artifact, 32.61 MiB zipped | 2026-12-08 15:15 CET |
+| Release build | `dotnet build Placify.slnx -c Release` | Pass; 0 warnings, 0 errors | 2026-12-08 15:15 CET |
+| Whitespace check | `git diff --check` | Pass | 2026-12-08 15:15 CET |
+| Static RBAC review | Checked repository for Bicep/Terraform files | N/A; no infrastructure templates | 2026-12-08 15:15 CET |
 
-The initial workflow deployment failed because the unfiltered API publish exceeded the 100 MiB Static Web Apps limit. Windows x64 publishing with native debug symbols excluded produces a 32.61 MiB archive. GitHub Actions deployment and production endpoint checks remain pending.
+The first workflow attempt failed because the unfiltered API publish exceeded the 100 MiB Static Web Apps limit. The second attempted Oryx to rebuild the pre-published API artifact. The corrected configuration retains `skip_api_build` (the deploy action honored it in the first attempt) and publishes a 32.61 MiB Windows x64 archive with native debug symbols excluded. GitHub Actions deployment and production endpoint checks remain pending.
 
 ## 9. Files to Generate
 
@@ -102,4 +104,4 @@ No infrastructure files are required. The repository's existing workflow is the 
 
 ## 10. Next Steps
 
-The deployment workflow is validated locally with a 32.61 MiB Windows x64 API archive. Push the optimized workflow to `main`, monitor the GitHub Actions run, then verify the production website and API.
+The deployment workflow is validated locally with a 32.61 MiB Windows x64 API archive. Push the corrected workflow to `main`, monitor the GitHub Actions run, then verify the production website and API.

@@ -54,6 +54,7 @@ jobs:
           app_location: out/web/wwwroot
           api_location: out/api
           skip_app_build: true
+          skip_api_build: true
 
   close_pull_request:
     if: github.event_name == 'pull_request' && github.event.action == 'closed'
