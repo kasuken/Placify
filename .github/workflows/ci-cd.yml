@@ -42,7 +42,7 @@ jobs:
         run: dotnet publish src/Placify.Web -c Release -o out/web
 
       - name: Publish API
-        run: dotnet publish src/Placify.Api -c Release -o out/api
+        run: dotnet publish src/Placify.Api -c Release -r win-x64 --self-contained false -p:DebugType=None -p:DebugSymbols=false -o out/api
 
       - name: Deploy to Azure Static Web Apps
         if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
@@ -54,7 +54,6 @@ jobs:
           app_location: out/web/wwwroot
           api_location: out/api
           skip_app_build: true
-          skip_api_build: true
 
   close_pull_request:
     if: github.event_name == 'pull_request' && github.event.action == 'closed'

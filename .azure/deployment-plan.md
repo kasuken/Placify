@@ -67,16 +67,19 @@ No Azure resources will be provisioned or resized. The deployment uploads applic
 - [x] User approval to commit and push the current changes to `main`
 
 ### Phase 2: Execution
-- [ ] Run Azure validation
-- [x] Run Azure validation; all applicable local build, test and publish checks passed
-- [ ] Commit the current project changes after approval
-- [ ] Push to `main` after approval
-- [ ] Monitor GitHub Actions deployment
+- [x] Run Azure validation
+- [x] Commit and push the initial revamp to `main` (commit `8338089`)
+- [x] Monitor initial GitHub Actions run; deployment failed on the 100 MiB API package limit
+- [ ] Commit and push the optimized API publish workflow
+- [ ] Monitor the retry and verify production endpoints
 
 ### Phase 3: Validation
-- [ ] `dotnet test --solution Placify.slnx -c Release`
-- [ ] Publish web and API to the workflow's expected artifact directories
-- [ ] `git diff --check`
+- [x] `dotnet test --solution Placify.slnx -c Release`
+- [x] `dotnet publish src/Placify.Web -c Release -o out/web`
+- [x] `dotnet publish src/Placify.Api -c Release -r win-x64 --self-contained false -p:DebugType=None -p:DebugSymbols=false -o out/api`
+- [x] Confirm the compressed API package stays below 100 MiB
+- [x] `dotnet build Placify.slnx -c Release`
+- [x] `git diff --check`
 - [ ] Confirm GitHub Actions workflow deploys the published artifacts
 - [ ] Verify production website and image API respond successfully
 
@@ -84,14 +87,14 @@ No Azure resources will be provisioned or resized. The deployment uploads applic
 
 | Check | Command Run | Result | Timestamp |
 |-------|-------------|--------|-----------|
-| Release build | `dotnet build Placify.slnx -c Release` | Pass; 0 warnings, 0 errors | 2026-12-08 14:55 CET |
-| Unit tests | `dotnet test --solution Placify.slnx -c Release` | Pass; 47 passed, 0 failed | 2026-12-08 14:55 CET |
-| Web publish | `dotnet publish src/Placify.Web -c Release -o out/web` | Pass | 2026-12-08 14:55 CET |
-| API publish | `dotnet publish src/Placify.Api -c Release -o out/api` | Pass | 2026-12-08 14:55 CET |
-| Whitespace check | `git diff --check` | Pass; line-ending warnings only | 2026-12-08 14:55 CET |
+| Unit tests | `dotnet test --solution Placify.slnx -c Release` | Pass; 47 passed, 0 failed | 2026-12-08 15:09 CET |
+| Web publish | `dotnet publish src/Placify.Web -c Release -o out/web` | Pass | 2026-12-08 15:09 CET |
+| API publish | `dotnet publish src/Placify.Api -c Release -r win-x64 --self-contained false -p:DebugType=None -p:DebugSymbols=false -o out/api` | Pass; Windows x64 artifact, 32.61 MiB zipped | 2026-12-08 15:09 CET |
+| Release build | `dotnet build Placify.slnx -c Release` | Pass; 0 warnings, 0 errors | 2026-12-08 15:09 CET |
+| Whitespace check | `git diff --check` | Pass | 2026-12-08 15:09 CET |
 | Static RBAC review | Checked repository for Bicep/Terraform files | N/A; no infrastructure templates | 2026-12-08 14:55 CET |
 
-Validation executed locally. The GitHub Actions deployment and production endpoint checks remain pending until the approved push.
+The initial workflow deployment failed because the unfiltered API publish exceeded the 100 MiB Static Web Apps limit. Windows x64 publishing with native debug symbols excluded produces a 32.61 MiB archive. GitHub Actions deployment and production endpoint checks remain pending.
 
 ## 9. Files to Generate
 
@@ -99,4 +102,4 @@ No infrastructure files are required. The repository's existing workflow is the 
 
 ## 10. Next Steps
 
-Await explicit approval before committing or pushing the current working tree to `main`. A push to `main` starts the production deployment workflow.
+The deployment workflow is validated locally with a 32.61 MiB Windows x64 API archive. Push the optimized workflow to `main`, monitor the GitHub Actions run, then verify the production website and API.
