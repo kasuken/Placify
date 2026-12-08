@@ -1,0 +1,44 @@
+@inherits LayoutComponentBase
+
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header">
+    <nav class="container nav" aria-label="Primary">
+        <a class="brand" href="/" aria-label="Placify home">
+            <Logo />
+            <span>placify</span>
+        </a>
+        <ul class="nav-links">
+            <li><a href="#playground">Playground</a></li>
+            <li><a href="#api">API</a></li>
+            <li><a href="#ai">AI</a></li>
+            <li>
+                <a class="btn btn-ghost btn-sm" href="https://github.com/kasuken/Placify" target="_blank" rel="noopener">
+                    <GitHubIcon /> GitHub
+                </a>
+            </li>
+        </ul>
+    </nav>
+</header>
+
+<main id="main">
+    @Body
+</main>
+
+<footer class="site-footer">
+    <div class="container footer-inner">
+        <div class="brand">
+            <Logo />
+            <span>placify</span>
+        </div>
+        <p class="muted">
+            Open source placeholder images. Built with Blazor &amp; Azure Functions by
+            <a href="https://www.emanuelebartolesi.com" target="_blank" rel="noopener">Emanuele Bartolesi</a>.
+        </p>
+        <ul class="footer-links">
+            <li><a href="/llms.txt">llms.txt</a></li>
+            <li><a href="https://github.com/kasuken/Placify" target="_blank" rel="noopener">GitHub</a></li>
+            <li><a href="https://github.com/kasuken/Placify/issues" target="_blank" rel="noopener">Issues</a></li>
+        </ul>
+    </div>
+</footer>

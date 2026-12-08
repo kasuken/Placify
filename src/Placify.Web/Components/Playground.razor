@@ -1,0 +1,188 @@
+@inject NavigationManager Nav
+
+<div class="playground">
+    <form class="panel controls" @onsubmit:preventDefault="true" aria-label="Placeholder options">
+        <fieldset>
+            <legend>Presets</legend>
+            <div class="chips">
+                @foreach (var preset in Presets)
+                {
+                    <button type="button" class="chip @(IsPreset(preset) ? "active" : null)" @onclick="() => ApplyPreset(preset)">
+                        <span>@preset.Name</span>
+                        <small>@preset.Width×@preset.Height</small>
+                    </button>
+                }
+            </div>
+        </fieldset>
+
+        <div class="grid-2">
+            <label class="field">
+                <span>Width</span>
+                <input type="number" min="1" max="@PlaceholderUrl.MaxDimension" @bind="model.Width" @bind:after="Clamp" />
+            </label>
+            <label class="field">
+                <span>Height</span>
+                <input type="number" min="1" max="@PlaceholderUrl.MaxDimension" @bind="model.Height" @bind:after="Clamp" />
+            </label>
+        </div>
+
+        <label class="field">
+            <span>Text <small class="muted">— leave empty for “@model.Width×@model.Height”, use \n for a new line</small></span>
+            <input type="text" maxlength="120" placeholder="@($"{model.Width}×{model.Height}")" @bind="model.Text" @bind:event="oninput" />
+        </label>
+
+        <fieldset>
+            <legend>Background</legend>
+            <div class="swatches">
+                <button type="button" class="swatch swatch-default @(model.Background == "" ? "active" : null)" title="Default" aria-label="Default background" @onclick='() => model.Background = ""'></button>
+                @foreach (var (name, hex) in Swatches)
+                {
+                    <button type="button" class="swatch @(model.Background == name ? "active" : null)" style="--swatch:@hex" title="@name" aria-label="@name background" @onclick="() => model.Background = name"></button>
+                }
+                <input type="color" class="swatch-picker" aria-label="Custom background color" value="@PickerValue(model.Background, "#e4e4e7")" @onchange="e => model.Background = e.Value?.ToString()?.TrimStart('#') ?? string.Empty" />
+            </div>
+        </fieldset>
+
+        <div class="grid-2">
+            <label class="field">
+                <span>Background <small class="muted">hex or name</small></span>
+                <input type="text" spellcheck="false" placeholder="e4e4e7" @bind="model.Background" @bind:event="oninput" />
+            </label>
+            <label class="field">
+                <span>Text color <small class="muted">auto if empty</small></span>
+                <span class="input-with-picker">
+                    <input type="text" spellcheck="false" placeholder="auto" @bind="model.Foreground" @bind:event="oninput" />
+                    <input type="color" aria-label="Custom text color" value="@PickerValue(model.Foreground, "#52525b")" @onchange="e => model.Foreground = e.Value?.ToString()?.TrimStart('#') ?? string.Empty" />
+                </span>
+            </label>
+        </div>
+
+        <div class="grid-2">
+            <fieldset>
+                <legend>Format</legend>
+                <div class="segmented" role="radiogroup" aria-label="Format">
+                    @foreach (var f in Formats)
+                    {
+                        <button type="button" role="radio" aria-checked="@(model.Format == f)" class="@(model.Format == f ? "active" : null)" @onclick="() => model.Format = f">@f</button>
+                    }
+                </div>
+            </fieldset>
+            <fieldset>
+                <legend>Scale</legend>
+                <div class="segmented" role="radiogroup" aria-label="Scale">
+                    @for (var s = 1; s <= 3; s++)
+                    {
+                        var scale = s;
+                        <button type="button" role="radio" aria-checked="@(model.Scale == scale)" disabled="@(model.Format == "svg")" class="@(model.Scale == scale ? "active" : null)" @onclick="() => model.Scale = scale">@(scale)x</button>
+                    }
+                </div>
+            </fieldset>
+        </div>
+    </form>
+
+    <div class="preview-column">
+        <div class="panel preview">
+            <div class="preview-stage">
+                <img src="@previewUrl" alt="@model.AltText" style="aspect-ratio:@model.Width / @model.Height" @onload="() => failed = false" @onerror="() => failed = true" />
+            </div>
+            @if (failed)
+            {
+                <p class="preview-error" role="status">
+                    The API did not respond. Running locally? Start the full stack with <code>npm start</code> (SWA CLI).
+                </p>
+            }
+            <div class="url-bar">
+                <code>@absoluteUrl</code>
+                <a class="btn btn-ghost btn-sm" href="@previewUrl" target="_blank" rel="noopener" aria-label="Open image in a new tab">Open ↗</a>
+                <CopyButton Text="@absoluteUrl" Label="Copy URL" />
+            </div>
+        </div>
+
+        <div class="panel snippets">
+            <div class="tabs" role="tablist" aria-label="Snippet language">
+                @foreach (var tab in Tabs)
+                {
+                    <button type="button" role="tab" aria-selected="@(activeTab == tab)" class="@(activeTab == tab ? "active" : null)" @onclick="() => activeTab = tab">@tab</button>
+                }
+            </div>
+            <CodeBlock Code="@Snippet" />
+        </div>
+    </div>
+</div>
+
+@code {
+    private static readonly string[] Formats = ["png", "svg", "webp", "jpg"];
+    private static readonly string[] Tabs = ["HTML", "Markdown", "CSS", "JSX", "AI prompt"];
+
+    private static readonly (string Name, string Hex)[] Swatches =
+    [
+        ("black", "#000000"), ("slate", "#64748b"), ("indigo", "#6366f1"), ("violet", "#8b5cf6"),
+        ("fuchsia", "#d946ef"), ("rose", "#f43f5e"), ("orange", "#f97316"), ("amber", "#f59e0b"),
+        ("lime", "#84cc16"), ("emerald", "#10b981"), ("sky", "#0ea5e9"), ("white", "#ffffff")
+    ];
+
+    private static readonly Preset[] Presets =
+    [
+        new("Open Graph", 1200, 630), new("Hero", 1920, 768), new("Video", 1280, 720),
+        new("Square", 1080, 1080), new("Story", 1080, 1920), new("Banner", 1500, 500), new("Avatar", 256, 256)
+    ];
+
+    private readonly PlaceholderUrl model = new() { Background = "0f172a", Foreground = "d4ff3f", Text = "Placify" };
+    private string activeTab = "HTML";
+    private bool failed;
+    private string previewUrl = string.Empty;
+    private CancellationTokenSource? debounce;
+
+    private string absoluteUrl => model.Build(Nav.BaseUri);
+
+    private string Snippet => activeTab switch
+    {
+        "Markdown" => model.Markdown(absoluteUrl),
+        "CSS" => model.Css(absoluteUrl),
+        "JSX" => model.Jsx(absoluteUrl),
+        "AI prompt" => AiPrompt.For(Nav.BaseUri),
+        _ => model.Html(absoluteUrl)
+    };
+
+    protected override void OnInitialized() => previewUrl = model.Build();
+
+    // Typing updates the URL instantly but the preview image only after a short pause.
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        var next = model.Build();
+        if (next == previewUrl)
+        {
+            return;
+        }
+
+        debounce?.Cancel();
+        debounce = new CancellationTokenSource();
+        try
+        {
+            await Task.Delay(350, debounce.Token);
+            previewUrl = next;
+            StateHasChanged();
+        }
+        catch (TaskCanceledException)
+        {
+        }
+    }
+
+    private void Clamp()
+    {
+        model.Width = Math.Clamp(model.Width, 1, PlaceholderUrl.MaxDimension);
+        model.Height = Math.Clamp(model.Height, 1, PlaceholderUrl.MaxDimension);
+    }
+
+    private bool IsPreset(Preset p) => p.Width == model.Width && p.Height == model.Height;
+
+    private void ApplyPreset(Preset p) => (model.Width, model.Height) = (p.Width, p.Height);
+
+    private static string PickerValue(string value, string fallback)
+    {
+        var v = value.Trim().TrimStart('#');
+        return v.Length == 6 && v.All(char.IsAsciiHexDigit) ? "#" + v.ToLowerInvariant() : fallback;
+    }
+
+    private sealed record Preset(string Name, int Width, int Height);
+}

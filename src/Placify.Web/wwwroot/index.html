@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Placify · Placeholder images, one URL away</title>
+    <meta name="description" content="Free, open source placeholder image service. Generate SVG, PNG, WebP and JPEG placeholders from a URL. Built for developers, designers and AI coding agents." />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="theme-color" content="#09090b" />
+    <base href="/" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Placify" />
+    <meta property="og:title" content="Placify · Placeholder images, one URL away" />
+    <meta property="og:description" content="Generate SVG, PNG, WebP and JPEG placeholders from a URL. No sign-up, no tracking, AI-agent friendly." />
+    <meta property="og:url" content="https://www.placify.xyz/" />
+    <meta property="og:image" content="https://www.placify.xyz/api/draw/1200x630.png?bg=09090b&fg=d4ff3f&text=placify%5Cnplaceholder%20images%2C%20one%20URL%20away" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:creator" content="@kasuken" />
+
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <link rel="apple-touch-icon" href="icon-192.png" />
+    <link rel="alternate" type="text/plain" title="LLM-friendly documentation" href="llms.txt" />
+    <link rel="preload" id="webassembly" />
+    <link rel="stylesheet" href="css/app.css" />
+    <script type="importmap"></script>
+</head>
+
+<body>
+    <div id="app">
+        <div class="boot">
+            <svg class="boot-logo" width="40" height="40" viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="1.5" y="1.5" width="21" height="21" rx="3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-dasharray="4 3" />
+                <rect x="7" y="7" width="10" height="10" rx="1.5" fill="#d4ff3f" />
+            </svg>
+            <div class="loading-progress" aria-hidden="true"><span></span></div>
+            <div class="loading-progress-text"></div>
+            <noscript>Placify needs JavaScript for the playground. The API works without it: <code>https://www.placify.xyz/api/draw/600x400</code></noscript>
+        </div>
+    </div>
+
+    <div id="blazor-error-ui" role="alert">
+        Something went wrong.
+        <a href="." class="reload">Reload</a>
+        <button type="button" class="dismiss" aria-label="Dismiss">✕</button>
+    </div>
+    <script src="_framework/blazor.webassembly#[.{fingerprint}].js"></script>
+</body>
+
+</html>

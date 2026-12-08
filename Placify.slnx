@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Placify.Api/Placify.Api.csproj" />
+    <Project Path="src/Placify.Web/Placify.Web.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Placify.Api.Tests/Placify.Api.Tests.csproj" />
+  </Folder>
+</Solution>

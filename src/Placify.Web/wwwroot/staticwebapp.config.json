@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json.schemastore.org/staticwebapp.config.json",
+  "platform": {
+    "apiRuntime": "dotnet-isolated:10.0"
+  },
+  "navigationFallback": {
+    "rewrite": "/index.html",
+    "exclude": [
+      "/api/*",
+      "/_framework/*",
+      "/css/*",
+      "*.{css,js,mjs,wasm,dat,png,svg,ico,txt,xml,json,webmanifest}"
+    ]
+  },
+  "routes": [
+    {
+      "route": "/llms.txt",
+      "headers": { "content-type": "text/plain; charset=utf-8", "cache-control": "public, max-age=3600" }
+    },
+    {
+      "route": "/_framework/*",
+      "headers": { "cache-control": "public, max-age=31536000, immutable" }
+    }
+  ],
+  "responseOverrides": {
+    "404": { "rewrite": "/index.html" }
+  },
+  "mimeTypes": {
+    ".wasm": "application/wasm",
+    ".dat": "application/octet-stream",
+    ".txt": "text/plain; charset=utf-8"
+  },
+  "globalHeaders": {
+    "X-Content-Type-Options": "nosniff",
+    "Referrer-Policy": "strict-origin-when-cross-origin",
+    "Permissions-Policy": "camera=(), microphone=(), geolocation=(), interest-cohort=()",
+    "X-Frame-Options": "DENY"
+  }
+}

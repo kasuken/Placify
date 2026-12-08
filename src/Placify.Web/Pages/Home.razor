@@ -1,0 +1,190 @@
+@page "/"
+@inject NavigationManager Nav
+
+<PageTitle>Placify · Placeholder images, one URL away</PageTitle>
+
+<section class="hero">
+    <div class="container hero-inner">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="dot" aria-hidden="true"></span> Open source · Free · No sign-up · No tracking</p>
+        <h1>Placeholder images,<br /><span class="accent">one URL away.</span></h1>
+        <p class="lead">
+            Drop a URL into any <code>&lt;img&gt;</code>, Markdown file, design mockup or AI-generated prototype.
+            Size, color, label and format live in the URL, so you, your team and your AI agents get the same image every time.
+        </p>
+        <div class="hero-actions">
+            <a class="btn btn-primary" href="#playground">Open the playground</a>
+            <a class="btn btn-ghost" href="https://github.com/kasuken/Placify" target="_blank" rel="noopener"><GitHubIcon /> Star on GitHub</a>
+        </div>
+        <div class="hero-snippet">
+            <CodeBlock Code="@HeroSnippet" Caption="index.html" />
+        </div>
+      </div>
+      <div class="hero-mosaic" aria-hidden="true">
+        <img src="api/draw/480x300.svg?bg=d4ff3f&text=480×300" alt="" width="480" height="300" />
+          <img src="api/draw/300x480.svg?bg=6366f1&fg=ffffff&text=Story%5Cn9:16" alt="" width="300" height="480" />
+          <img src="api/draw/480x270.svg?bg=f43f5e&fg=ffffff&text=16:9" alt="" width="480" height="270" />
+              </div>
+    </div>
+</section>
+
+<section id="playground" class="section">
+    <div class="container">
+        <header class="section-head">
+            <p class="kicker">01 / Playground</p>
+            <h2>Build your placeholder</h2>
+            <p class="muted">Pick a size, a color and a label. Copy the URL or a ready-made snippet.</p>
+        </header>
+        <Playground />
+    </div>
+</section>
+
+<section id="features" class="section">
+    <div class="container">
+        <header class="section-head">
+            <p class="kicker">02 / Why Placify</p>
+            <h2>Small tool, sharp edges</h2>
+        </header>
+        <div class="features">
+            @foreach (var f in Features)
+            {
+                <article class="feature">
+                    <span class="feature-icon" aria-hidden="true">@f.Icon</span>
+                    <h3>@f.Title</h3>
+                    <p class="muted">@f.Body</p>
+                </article>
+            }
+        </div>
+    </div>
+</section>
+
+<section id="ai" class="section section-ai">
+    <div class="container ai-grid">
+        <div>
+            <p class="kicker">03 / Built for the AI era</p>
+            <h2>Your AI agent already knows how to use it</h2>
+            <p class="muted">
+                AI coding agents scaffold UIs in seconds, but they often fill them with broken image links or random stock photos.
+                Placify URLs are predictable, so an LLM can write a correct one from a short description.
+            </p>
+            <ul class="checklist">
+                <li><strong>Deterministic.</strong> The same URL always returns the same image, which keeps tests and screenshots stable.</li>
+                <li><strong>Self-describing.</strong> Sizes and labels are visible in the image, so reviewers see where each asset goes.</li>
+                <li><strong>Machine-readable docs.</strong> <a href="/llms.txt">/llms.txt</a> describes the API for LLMs.</li>
+                <li><strong>Drop-in instructions.</strong> Paste the prompt into Copilot instructions, <code>AGENTS.md</code>, Cursor rules or a system prompt.</li>
+            </ul>
+        </div>
+        <div>
+            <CodeBlock Code="@AiPrompt.For(Nav.BaseUri)" Caption=".github/copilot-instructions.md" />
+        </div>
+    </div>
+</section>
+
+<section id="api" class="section">
+    <div class="container">
+        <header class="section-head">
+            <p class="kicker">04 / API reference</p>
+            <h2>One endpoint. A few knobs.</h2>
+        </header>
+
+        <div class="api-routes">
+            <CodeBlock Code="@Routes" Caption="GET" />
+        </div>
+
+        <div class="table-wrap">
+            <table class="api-table">
+                <thead>
+                    <tr><th scope="col">Parameter</th><th scope="col">Example</th><th scope="col">Description</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var p in Parameters)
+                    {
+                        <tr>
+                            <td><code>@p.Name</code></td>
+                            <td><code>@p.Example</code></td>
+                            <td>@p.Description</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <p class="muted small">
+            Limits: width and height up to 4000 px, at most 16 million pixels after scaling, text up to 120 characters.
+            Responses are cacheable for a year (<code>Cache-Control: immutable</code> + <code>ETag</code>) and CORS-enabled.
+        </p>
+    </div>
+</section>
+
+<section id="examples" class="section">
+    <div class="container">
+        <header class="section-head">
+            <p class="kicker">05 / Examples</p>
+            <h2>Copy, paste, ship</h2>
+        </header>
+        <div class="gallery">
+            @foreach (var e in Examples)
+            {
+                <figure class="example">
+                    <img src="@e.Path" alt="@e.Caption" loading="lazy" />
+                    <figcaption>
+                        <span>@e.Caption</span>
+                        <code>/@e.Path</code>
+                    </figcaption>
+                </figure>
+            }
+        </div>
+    </div>
+</section>
+
+<section class="section cta">
+    <div class="container cta-inner">
+        <h2>Free and open source. Built in public.</h2>
+        <p class="muted">No accounts, no API keys, no paywall. Ideas, issues and pull requests are welcome.</p>
+        <div class="hero-actions">
+            <a class="btn btn-primary" href="https://github.com/kasuken/Placify" target="_blank" rel="noopener"><GitHubIcon /> Contribute on GitHub</a>
+            <a class="btn btn-ghost" href="https://github.com/kasuken/Placify/issues/new" target="_blank" rel="noopener">Request a feature</a>
+        </div>
+    </div>
+</section>
+
+@code {
+    private string BaseUrl => Nav.BaseUri.TrimEnd('/');
+
+    private string HeroSnippet => $"""<img src="{BaseUrl}/api/draw/1200x630" alt="Hero image" />""";
+
+    private string Routes => $"""
+        {BaseUrl}/api/draw/{"{width}"}/{"{height}"}
+        {BaseUrl}/api/draw/{"{width}x{height}"}[.png|.svg|.webp|.jpg]
+        {BaseUrl}/api/draw/{"{size}"}[.ext]          # square
+        """;
+
+    private static readonly (string Icon, string Title, string Body)[] Features =
+    [
+        ("◧", "Four formats", "Crisp vector SVG for UIs, plus PNG, WebP and JPEG for everything else. Choose with an extension or ?format=."),
+        ("⌗", "Any color", "Hex codes with alpha (0f172a, ff000080) or friendly names (indigo, rose, emerald). The text color is picked automatically for contrast."),
+        ("✦", "Retina ready", "Add ?scale=2 or ?scale=3 to get high-DPI raster images that still lay out at the original size."),
+        ("⚡", "Edge friendly", "Immutable cache headers, ETags and an in-memory cache. Images are generated once and then served from cache."),
+        ("⌘", "Zero setup", "No sign-up, no API key and no SDK. It is a URL, so it works in HTML, Markdown, CSS, Figma plugins and email."),
+        ("◎", "Private by design", "No cookies, no analytics pixels and no tracking. CORS is enabled so you can draw images into a canvas.")
+    ];
+
+    private static readonly (string Name, string Example, string Description)[] Parameters =
+    [
+        ("width / height", "1200x630", "Size in CSS pixels, 1 to 4000. Use a single number for a square."),
+        (".ext or format", ".svg · ?format=webp", "Output format: png (default), svg, webp, jpg."),
+        ("text", "?text=Hello%5Cnworld", "Label to render. Use \\n for a new line. Pass an empty value (?text=) for no label."),
+        ("bg", "?bg=0f172a · ?bg=indigo", "Background color as 3, 4, 6 or 8 digit hex, or a named color. transparent is supported."),
+        ("fg / color", "?fg=ffffff", "Text color. Defaults to a color that contrasts with bg."),
+        ("scale", "?scale=2", "Pixel density for raster formats: 1, 2 or 3.")
+    ];
+
+    private static readonly (string Caption, string Path)[] Examples =
+    [
+        ("Open Graph card", "api/draw/1200x630.svg?bg=0f172a&fg=d4ff3f&text=Open%20Graph%5Cn1200%C3%97630"),
+        ("Avatar", "api/draw/400.svg?bg=indigo&text=EB"),
+        ("Product shot", "api/draw/800x600.svg?bg=fef3c7&fg=92400e&text=Product%20photo"),
+        ("Transparent overlay", "api/draw/800x450.svg?bg=transparent&fg=f43f5e&text=transparent"),
+        ("Video thumbnail", "api/draw/1280x720.svg?bg=18181b&fg=fafafa&text=%E2%96%B6%20Video%5Cn16:9"),
+        ("Minimal", "api/draw/800x450.svg?text=")
+    ];
+}

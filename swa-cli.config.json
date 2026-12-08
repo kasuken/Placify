@@ -1,0 +1,13 @@
+{
+  "$schema": "https://aka.ms/azure/static-web-apps-cli/schema",
+  "configurations": {
+    "placify": {
+      "appDevserverUrl": "http://localhost:5000",
+      "run": "dotnet run --project src/Placify.Web",
+      "apiLocation": "src/Placify.Api",
+      "apiPort": 7071,
+      "port": 4280,
+      "devserverTimeout": 300
+    }
+  }
+}

@@ -1,6 +1,8 @@
 {
   "recommendations": [
+    "ms-dotnettools.csdevkit",
     "ms-azuretools.vscode-azurefunctions",
-    "ms-dotnettools.csharp"
+    "ms-azuretools.vscode-azurestaticwebapps",
+    "ms-playwright.playwright"
   ]
 }

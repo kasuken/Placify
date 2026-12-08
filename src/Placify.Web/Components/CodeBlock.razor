@@ -1,0 +1,22 @@
+<div class="code-block">
+    @if (!string.IsNullOrEmpty(Caption))
+    {
+        <div class="code-block-head">
+            <span>@Caption</span>
+            <CopyButton Text="@Code" />
+        </div>
+    }
+    <pre><code>@Code</code></pre>
+    @if (string.IsNullOrEmpty(Caption))
+    {
+        <div class="code-block-floating"><CopyButton Text="@Code" /></div>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired]
+    public string Code { get; set; } = string.Empty;
+
+    [Parameter]
+    public string? Caption { get; set; }
+}

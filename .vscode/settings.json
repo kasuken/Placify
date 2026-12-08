@@ -1,7 +1,7 @@
 {
-  "azureFunctions.deploySubpath": "Api/bin/Release/net6.0/publish",
+  "dotnet.defaultSolution": "Placify.slnx",
+  "azureFunctions.deploySubpath": "src/Placify.Api/bin/Release/net10.0/publish",
   "azureFunctions.projectLanguage": "C#",
   "azureFunctions.projectRuntime": "~4",
-  "debug.internalConsoleOptions": "neverOpen",
-  "azureFunctions.preDeployTask": "publish"
+  "azureFunctions.projectSubpath": "src/Placify.Api"
 }

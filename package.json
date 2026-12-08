@@ -1,14 +1,14 @@
 {
-  "name": "blazor-starter",
-  "version": "1.0.0",
+  "name": "placify",
+  "private": true,
+  "description": "Placeholder images, one URL away.",
   "scripts": {
-    "start": "swa start http://localhost:5000 --run 'dotnet run --project Client/Client.csproj' --api-location Api",
-    "playwright_test" : "playwright test"
+    "start": "swa start",
+    "test:e2e": "playwright test",
+    "test:e2e:install": "playwright install --with-deps chromium"
   },
- "devDependencies": {
-    "@playwright/test": "^1.22.2"
-  },
-  "dependencies": {
-    "sirv-cli": "^2.0.2"
+  "devDependencies": {
+    "@azure/static-web-apps-cli": "^2.0.6",
+    "@playwright/test": "^1.55.0"
   }
 }

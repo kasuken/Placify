@@ -343,3 +343,11 @@ healthchecksdb
 /test-results/
 /playwright-report/
 /playwright/.cache/
+
+# Placify
+node_modules/
+out/
+test-results/
+playwright-report/
+.playwright-mcp/
+local.settings.json
