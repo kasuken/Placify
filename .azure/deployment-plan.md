@@ -1,6 +1,6 @@
 # Azure Deployment Plan
 
-> **Status:** Validated
+> **Status:** Deployed
 
 Generated: 2026-12-08
 
@@ -70,10 +70,10 @@ No Azure resources will be provisioned or resized. The deployment uploads applic
 - [x] Run Azure validation
 - [x] Commit and push the initial revamp to `main` (commit `8338089`)
 - [x] Monitor initial GitHub Actions run; deployment failed on the 100 MiB API package limit
-- [ ] Commit and push the optimized API publish workflow
+- [x] Commit and push the optimized API publish workflow (commit `740c225`)
 - [x] Monitor retry; Oryx attempted to rebuild the pre-published API artifact
-- [ ] Restore the API build-skip setting and push the corrected workflow
-- [ ] Monitor deployment and verify production endpoints
+- [x] Restore the API build-skip setting and push the corrected workflow (commit `f32e736`)
+- [x] Monitor deployment; GitHub Actions completed successfully
 
 ### Phase 3: Validation
 - [x] `dotnet test --solution Placify.slnx -c Release`
@@ -82,8 +82,8 @@ No Azure resources will be provisioned or resized. The deployment uploads applic
 - [x] Confirm the compressed API package stays below 100 MiB
 - [x] `dotnet build Placify.slnx -c Release`
 - [x] `git diff --check`
-- [ ] Confirm GitHub Actions workflow deploys the published artifacts
-- [ ] Verify production website and image API respond successfully
+- [x] Confirm GitHub Actions workflow deploys the published artifacts
+- [x] Verify production website and image API respond successfully
 
 ## 8. Validation Proof
 
@@ -95,8 +95,13 @@ No Azure resources will be provisioned or resized. The deployment uploads applic
 | Release build | `dotnet build Placify.slnx -c Release` | Pass; 0 warnings, 0 errors | 2026-12-08 15:15 CET |
 | Whitespace check | `git diff --check` | Pass | 2026-12-08 15:15 CET |
 | Static RBAC review | Checked repository for Bicep/Terraform files | N/A; no infrastructure templates | 2026-12-08 15:15 CET |
+| GitHub Actions deploy | `gh run view 48080144093 --repo kasuken/Placify` | Success; deployed commit `f32e7363cfaf78e6238607f898386e37ede5fe91` | 2026-12-08 15:24 CET |
+| Production site | `curl https://www.placify.xyz/` | HTTP 200 | 2026-12-08 15:24 CET |
+| AI documentation | `curl https://www.placify.xyz/llms.txt` | HTTP 200 | 2026-12-08 15:24 CET |
+| Image API | `curl https://www.placify.xyz/api/draw/128x96.svg?bg=indigo&text=deployed` | HTTP 200; `image/svg+xml` | 2026-12-08 15:24 CET |
+| API validation error | `curl https://www.placify.xyz/api/draw/0x0` | HTTP 400; `application/problem+json` | 2026-12-08 15:24 CET |
 
-The first workflow attempt failed because the unfiltered API publish exceeded the 100 MiB Static Web Apps limit. The second attempted Oryx to rebuild the pre-published API artifact. The corrected configuration retains `skip_api_build` (the deploy action honored it in the first attempt) and publishes a 32.61 MiB Windows x64 archive with native debug symbols excluded. GitHub Actions deployment and production endpoint checks remain pending.
+The first workflow attempt failed because the unfiltered API publish exceeded the 100 MiB Static Web Apps limit. The second attempted Oryx to rebuild the pre-published API artifact. The corrected configuration retains `skip_api_build` (the deploy action honored it in the first attempt) and publishes a 32.61 MiB Windows x64 archive with native debug symbols excluded. The corrected production deployment and endpoint checks succeeded.
 
 ## 9. Files to Generate
 
@@ -104,4 +109,4 @@ No infrastructure files are required. The repository's existing workflow is the 
 
 ## 10. Next Steps
 
-The deployment workflow is validated locally with a 32.61 MiB Windows x64 API archive. Push the corrected workflow to `main`, monitor the GitHub Actions run, then verify the production website and API.
+Deployment is complete. Future pushes to `main` run the validated GitHub Actions deployment workflow.
