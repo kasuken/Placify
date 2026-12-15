@@ -9,6 +9,6 @@
   },
   "devDependencies": {
     "@azure/static-web-apps-cli": "^2.0.6",
-    "@playwright/test": "^1.55.0"
+    "@playwright/test": "^1.66.0"
   }
 }
